@@ -45,21 +45,31 @@
       }
 
       const { notes, settings } = importData;
+
+      const existingNoteKeys = Object.keys(await notesStore.listAllNotes());
+      if (existingNoteKeys.length > 0) {
+        await chrome.storage.local.remove(existingNoteKeys);
+      }
+
+      const notesToWrite = {};
       let importCount = 0;
 
       for (const repoKey in notes) {
         const noteData = notes[repoKey];
         if (noteData && noteData.content !== undefined) {
-          await chrome.storage.local.set({ [repoKey]: noteData });
+          notesToWrite[repoKey] = noteData;
           importCount++;
         }
       }
 
+      if (Object.keys(notesToWrite).length > 0) {
+        await chrome.storage.local.set(notesToWrite);
+      }
+
       let mergedSettings = null;
       if (settings) {
-        const currentSettings = await settingsStore.getSettings();
         const validSettingsToImport = settingsStore.pickValidSettingsForImport(settings);
-        mergedSettings = { ...currentSettings, ...validSettingsToImport };
+        mergedSettings = { ...settingsStore.DEFAULT_SETTINGS, ...validSettingsToImport };
         await chrome.storage.local.set({ [constants.SETTINGS_KEY]: mergedSettings });
       }
 

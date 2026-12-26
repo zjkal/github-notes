@@ -58,7 +58,7 @@
     html {
       width: 400px;
       min-width: 400px;
-      height: 100%;
+      height: auto;
     }
 
     * {
@@ -70,7 +70,7 @@
     body {
       width: 400px;
       min-width: 400px;
-      min-height: 540px;
+      max-height: 540px;
       height: auto;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
       background: var(--bgColor-muted);
@@ -81,11 +81,13 @@
     html[data-surface="sidebar"] {
       width: 100%;
       min-width: 0;
+      height: 100%;
     }
 
     body[data-surface="sidebar"] {
       width: 100%;
       min-width: 0;
+      max-height: none;
       min-height: 100vh;
       height: 100vh;
     }
@@ -99,11 +101,12 @@
     .app {
       display: flex;
       flex-direction: column;
-      min-height: 540px;
+      max-height: 540px;
       background: var(--bgColor-default);
     }
 
     body[data-surface="sidebar"] .app {
+      max-height: none;
       min-height: 100vh;
       height: 100vh;
     }
@@ -357,6 +360,24 @@
       color: var(--fgColor-muted);
     }
 
+    .note-open-cta {
+      flex-shrink: 0;
+      color: var(--fgColor-accent);
+      font-weight: 500;
+    }
+
+    @media (hover: hover) {
+      .note-open-cta {
+        opacity: 0;
+        transition: opacity 0.15s ease;
+      }
+
+      .note-item:hover .note-open-cta,
+      .note-item:focus-visible .note-open-cta {
+        opacity: 1;
+      }
+    }
+
     .empty-state,
     .loading {
       padding: 36px 18px;
@@ -420,6 +441,19 @@
       font-size: 11px;
       color: var(--fgColor-muted);
       white-space: nowrap;
+    }
+
+    a.version {
+      border: none;
+      padding: 0;
+      background: transparent;
+      color: var(--fgColor-accent);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    a.version:hover {
+      text-decoration: underline;
     }
 
     .file-input {
@@ -503,7 +537,7 @@
 
     <div class="main">
       <div class="search-box">
-        <input type="search" class="search-input" id="searchInput" data-i18n="searchPlaceholder" placeholder="搜索备注...">
+        <input type="search" class="search-input" id="searchInput" data-i18n="searchPlaceholder" placeholder="搜索...">
         <button class="clear-search-btn" type="button" id="clearSearchBtn" data-i18n-title="clearSearch" aria-label="Clear search">×</button>
       </div>
 
@@ -519,9 +553,8 @@
         <button class="footer-link" type="button" id="exportBtn" data-i18n="exportData">导出数据</button>
         <button class="footer-link" type="button" id="importBtn" data-i18n="importData">导入数据</button>
         <a href="#" id="optionsLink" data-i18n="options">选项</a>
-        <a href="#" id="helpLink" data-i18n="help">开源仓库</a>
       </div>
-      <div class="version" id="popupVersion">v1.0.0</div>
+      <a href="#" class="version" id="popupVersion" data-i18n-title="help">v1.0.0</a>
     </div>
 
     <input type="file" class="file-input" id="importFile" accept=".json">

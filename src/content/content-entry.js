@@ -19,6 +19,7 @@ class GitHubNotesManager {
     this.waitForPageStable().then(() => {
       this.pageRouter.setupNotes();
       this.startUrlMonitoring();
+      this.startVisibilityMonitoring();
     });
   }
 
@@ -65,6 +66,29 @@ class GitHubNotesManager {
     console.log('GitHub Notes: 处理URL变化，等待页面稳定...');
     await this.waitForPageStable();
     this.pageRouter.setupNotes();
+  }
+
+  startVisibilityMonitoring() {
+    let visibilityTimeout = null;
+
+    const refreshWhenVisible = () => {
+      if (document.hidden) {
+        return;
+      }
+      if (visibilityTimeout) {
+        clearTimeout(visibilityTimeout);
+      }
+      visibilityTimeout = setTimeout(() => {
+        visibilityTimeout = null;
+        void this.waitForPageStable().then(() => {
+          this.pageRouter.setupNotes();
+        });
+      }, 400);
+    };
+
+    document.addEventListener('visibilitychange', refreshWhenVisible);
+    window.addEventListener('pageshow', refreshWhenVisible);
+    window.addEventListener('focus', refreshWhenVisible);
   }
 
   showNotification(message, type = 'info') {

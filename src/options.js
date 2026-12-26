@@ -4,6 +4,10 @@
 const { util, notesStore, settingsStore, messaging } = GitHubNotesShared;
 const { ACTIONS } = messaging;
 
+const PANEL_IDS = ['general', 'appearance', 'data', 'about'];
+const DEFAULT_PANEL_ID = 'general';
+const SOURCE_REPOSITORY_URL = 'https://github.com/zjkal/github-notes#readme';
+
 util.silenceConsoleInProduction();
 
 class GitHubNotesOptions {
@@ -14,6 +18,7 @@ class GitHubNotesOptions {
       latestUpdate: null,
       metadata: {}
     };
+    this.activePanelId = DEFAULT_PANEL_ID;
     this.init();
   }
 
@@ -25,6 +30,7 @@ class GitHubNotesOptions {
       await this.loadSettings();
       await this.loadOverview();
       this.displayVersion();
+      this.switchPanel(this.parsePanelFromHash(), { updateHash: false });
     } catch (error) {
       console.error('GitHub Notes Options: 初始化失败', error);
       this.showNotification(t('error'), 'error');
@@ -56,6 +62,71 @@ class GitHubNotesOptions {
     const resetSettingsBtn = document.getElementById('resetSettingsBtn');
     if (resetSettingsBtn) {
       resetSettingsBtn.addEventListener('click', () => this.resetSettings());
+    }
+
+    const openSourceRepoBtn = document.getElementById('openSourceRepoBtn');
+    if (openSourceRepoBtn) {
+      openSourceRepoBtn.addEventListener('click', () => this.openSourceRepository());
+    }
+
+    const settingsNav = document.getElementById('settingsNav');
+    if (settingsNav) {
+      settingsNav.addEventListener('click', (event) => {
+        const navButton = event.target.closest('[data-panel-target]');
+        if (!navButton || !settingsNav.contains(navButton)) {
+          return;
+        }
+        const panelId = navButton.getAttribute('data-panel-target');
+        if (panelId) {
+          this.switchPanel(panelId);
+        }
+      });
+    }
+
+    window.addEventListener('hashchange', () => {
+      this.switchPanel(this.parsePanelFromHash(), { updateHash: false });
+    });
+  }
+
+  parsePanelFromHash() {
+    const rawHash = window.location.hash.replace(/^#/, '').trim();
+    if (PANEL_IDS.includes(rawHash)) {
+      return rawHash;
+    }
+    return DEFAULT_PANEL_ID;
+  }
+
+  switchPanel(panelId, options = {}) {
+    const { updateHash = true } = options;
+    const targetPanelId = PANEL_IDS.includes(panelId) ? panelId : DEFAULT_PANEL_ID;
+
+    PANEL_IDS.forEach((id) => {
+      const panel = document.querySelector(`[data-panel="${id}"]`);
+      const isActive = id === targetPanelId;
+      if (panel) {
+        panel.classList.toggle('is-hidden', !isActive);
+        panel.hidden = !isActive;
+      }
+
+      const navItem = document.querySelector(`[data-panel-target="${id}"]`);
+      if (navItem) {
+        navItem.classList.toggle('is-active', isActive);
+        if (isActive) {
+          navItem.setAttribute('aria-current', 'location');
+        } else {
+          navItem.removeAttribute('aria-current');
+        }
+      }
+    });
+
+    this.activePanelId = targetPanelId;
+
+    if (updateHash) {
+      const nextHash = `#${targetPanelId}`;
+      if (window.location.hash !== nextHash) {
+        const url = `${window.location.pathname}${window.location.search}${nextHash}`;
+        window.history.replaceState(null, '', url);
+      }
     }
   }
 
@@ -269,6 +340,10 @@ class GitHubNotesOptions {
     if (pluginVersion) {
       pluginVersion.textContent = t('version', manifest.version);
     }
+  }
+
+  openSourceRepository() {
+    chrome.tabs.create({ url: SOURCE_REPOSITORY_URL });
   }
 
   showNotification(message, type = 'info') {

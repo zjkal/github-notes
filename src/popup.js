@@ -13,6 +13,7 @@ class GitHubNotesPopup {
     this.searchQuery = '';
     this.surfaceMode = 'popup';
     this.sidePanelSupported = false;
+    this.storageRefreshTimer = null;
     this.handleWindowResize = () => this.applySurfaceMode();
     this.init();
   }
@@ -25,6 +26,7 @@ class GitHubNotesPopup {
       I18n.initPageText();
       document.getElementById('clearSearchBtn').setAttribute('aria-label', t('clearSearch'));
       this.bindEventListeners();
+      this.bindStorageListener();
       await this.loadData();
       await this.updateStats();
       this.displayNotes();
@@ -83,10 +85,57 @@ class GitHubNotesPopup {
       e.preventDefault();
       this.openOptions();
     });
-    document.getElementById('helpLink').addEventListener('click', (e) => {
-      e.preventDefault();
-      this.openHelp();
+
+    const popupVersion = document.getElementById('popupVersion');
+    if (popupVersion) {
+      popupVersion.addEventListener('click', (e) => {
+        e.preventDefault();
+        this.openHelp();
+      });
+    }
+  }
+
+  bindStorageListener() {
+    chrome.storage.onChanged.addListener((changes, namespace) => {
+      if (namespace !== 'local' || !this.storageChangeAffectsNotes(changes)) {
+        return;
+      }
+      this.scheduleNotesRefreshFromStorage();
     });
+  }
+
+  storageChangeAffectsNotes(changes) {
+    for (const key in changes) {
+      const { newValue, oldValue } = changes[key];
+      if (notesStore.isNoteEntry(key, newValue) || notesStore.isNoteEntry(key, oldValue)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  scheduleNotesRefreshFromStorage() {
+    if (this.storageRefreshTimer) {
+      clearTimeout(this.storageRefreshTimer);
+    }
+    this.storageRefreshTimer = setTimeout(() => {
+      this.storageRefreshTimer = null;
+      void this.refreshNotesFromStorage();
+    }, 120);
+  }
+
+  async refreshNotesFromStorage() {
+    try {
+      await this.loadData();
+      await this.updateStats();
+      if (this.searchQuery) {
+        await this.searchNotes(this.searchQuery);
+      } else {
+        this.displayNotes();
+      }
+    } catch (error) {
+      console.error('GitHub Notes Popup: 刷新数据失败', error);
+    }
   }
 
   applySurfaceMode() {
@@ -195,7 +244,7 @@ class GitHubNotesPopup {
           <div class="note-content">${util.escapeHtml(note.content)}</div>
           <div class="note-meta">
             <span>${t('lastUpdated', util.formatDate(note.updatedAt))}</span>
-            <span>${t('clickToOpen')}</span>
+            <span class="note-open-cta">${t('clickToOpen')}</span>
           </div>
         </button>
       `;
@@ -320,9 +369,7 @@ class GitHubNotesPopup {
       });
 
       if (response.success) {
-        await this.loadData();
-        await this.updateStats();
-        this.displayNotes();
+        await this.refreshNotesFromStorage();
         this.showNotification(response.message, 'success');
       } else {
         throw new Error(response.error);

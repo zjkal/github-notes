@@ -68,7 +68,7 @@
     "description": "Settings tab"
   },
   "searchPlaceholder": {
-    "message": "搜索备注...",
+    "message": "搜索...",
     "description": "Search input placeholder"
   },
   "clearSearch": {
@@ -175,6 +175,62 @@
     "message": "常规设置",
     "description": "General settings section"
   },
+  "settingsNavAriaLabel": {
+    "message": "设置分区",
+    "description": "Options page settings navigation aria label"
+  },
+  "settingsNavGeneral": {
+    "message": "常规",
+    "description": "Settings nav: general"
+  },
+  "settingsNavAppearance": {
+    "message": "外观",
+    "description": "Settings nav: appearance"
+  },
+  "settingsNavData": {
+    "message": "数据",
+    "description": "Settings nav: data"
+  },
+  "settingsNavAbout": {
+    "message": "关于",
+    "description": "Settings nav: about"
+  },
+  "appearanceSettings": {
+    "message": "外观",
+    "description": "Appearance settings panel title"
+  },
+  "appearanceSettingsDescription": {
+    "message": "自定义备注在 GitHub 页面上的展示样式。",
+    "description": "Appearance settings panel description"
+  },
+  "customCssSettingName": {
+    "message": "自定义 CSS",
+    "description": "Custom CSS setting name (placeholder)"
+  },
+  "customCssSettingHelp": {
+    "message": "为备注区域编写 CSS，选择器请使用 .github-notes- 前缀。",
+    "description": "Custom CSS setting help (placeholder)"
+  },
+  "appearanceDisplaySettingName": {
+    "message": "备注展示",
+    "description": "Display settings name (placeholder)"
+  },
+  "appearanceDisplaySettingHelp": {
+    "message": "控制备注卡片默认展开、列表密度等显示选项。",
+    "description": "Display settings help (placeholder)"
+  },
+  "comingSoon": {
+    "message": "即将推出",
+    "description": "Feature coming soon badge"
+  },
+  "aboutSettings": {
+    "message": "关于",
+    "description": "About settings panel title"
+  },
+  "aboutDescription": {
+    "message": "GitHub Notes 在本地为仓库添加备注，数据不会自动上传到外部服务器。",
+    "description": "About settings panel description"
+  },
   "dataBackup": {
     "message": "数据备份",
     "description": "Data backup section"
@@ -228,7 +284,7 @@
     "description": "Import data card title"
   },
   "importDataDescription": {
-    "message": "从JSON文件导入备注和设置数据",
+    "message": "从 JSON 文件恢复数据，将覆盖当前全部备注；若备份含设置则一并覆盖",
     "description": "Import data card description"
   },
   "selectFileImport": {

@@ -76,14 +76,29 @@
     }
 
     const headings = root.querySelectorAll('h2');
+    let fallback = null;
+
     for (const heading of headings) {
       if (!/^(About|关于)$/i.test(heading.textContent.trim())) {
         continue;
       }
-      return heading.closest('[class*="sidebarSection"]') || heading.parentElement;
+
+      const section = heading.closest('[class*="sidebarSection"]') || heading.parentElement;
+      if (!section) {
+        continue;
+      }
+
+      const { width, height } = section.getBoundingClientRect();
+      if (width > 0 && height > 0) {
+        return section;
+      }
+
+      if (!fallback) {
+        fallback = section;
+      }
     }
 
-    return null;
+    return fallback;
   },
 
   resolveMountInsertBefore(mountParent, aboutSection) {

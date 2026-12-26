@@ -68,7 +68,7 @@
     "description": "Settings tab"
   },
   "searchPlaceholder": {
-    "message": "Search notes...",
+    "message": "Search...",
     "description": "Search input placeholder"
   },
   "clearSearch": {
@@ -175,6 +175,62 @@
     "message": "General Settings",
     "description": "General settings section"
   },
+  "settingsNavAriaLabel": {
+    "message": "Settings sections",
+    "description": "Options page settings navigation aria label"
+  },
+  "settingsNavGeneral": {
+    "message": "General",
+    "description": "Settings nav: general"
+  },
+  "settingsNavAppearance": {
+    "message": "Appearance",
+    "description": "Settings nav: appearance"
+  },
+  "settingsNavData": {
+    "message": "Data",
+    "description": "Settings nav: data"
+  },
+  "settingsNavAbout": {
+    "message": "About",
+    "description": "Settings nav: about"
+  },
+  "appearanceSettings": {
+    "message": "Appearance",
+    "description": "Appearance settings panel title"
+  },
+  "appearanceSettingsDescription": {
+    "message": "Customize how notes look on GitHub pages.",
+    "description": "Appearance settings panel description"
+  },
+  "customCssSettingName": {
+    "message": "Custom CSS",
+    "description": "Custom CSS setting name (placeholder)"
+  },
+  "customCssSettingHelp": {
+    "message": "Write CSS for note areas. Use the .github-notes- prefix in selectors.",
+    "description": "Custom CSS setting help (placeholder)"
+  },
+  "appearanceDisplaySettingName": {
+    "message": "Note display",
+    "description": "Display settings name (placeholder)"
+  },
+  "appearanceDisplaySettingHelp": {
+    "message": "Control default expansion, list density, and other display options.",
+    "description": "Display settings help (placeholder)"
+  },
+  "comingSoon": {
+    "message": "Coming soon",
+    "description": "Feature coming soon badge"
+  },
+  "aboutSettings": {
+    "message": "About",
+    "description": "About settings panel title"
+  },
+  "aboutDescription": {
+    "message": "GitHub Notes adds local notes to repositories. Data is not uploaded to external servers automatically.",
+    "description": "About settings panel description"
+  },
   "dataBackup": {
     "message": "Data Backup",
     "description": "Data backup section"
@@ -228,7 +284,7 @@
     "description": "Import data card title"
   },
   "importDataDescription": {
-    "message": "Import notes and settings data from JSON file",
+    "message": "Restore from a JSON backup; replaces all current notes and settings when included",
     "description": "Import data card description"
   },
   "selectFileImport": {

@@ -68,9 +68,9 @@
     }
 
     .container {
-      max-width: 860px;
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 28px 20px 40px;
+      padding: 36px 40px 48px;
     }
 
     .hero {
@@ -78,8 +78,8 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 16px;
-      margin-bottom: 18px;
-      padding: 24px;
+      margin-bottom: 24px;
+      padding: 28px 32px;
       border: 1px solid var(--borderColor-default);
       border-radius: 6px;
       background: var(--bgColor-default);
@@ -94,8 +94,7 @@
     }
 
     .hero-description {
-      max-width: 620px;
-      font-size: 14px;
+      font-size: 15px;
       color: var(--fgColor-muted);
     }
 
@@ -120,13 +119,102 @@
       white-space: nowrap;
     }
 
-    .layout {
+    .settings-shell {
       display: grid;
-      gap: 18px;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    .settings-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 10px;
+      border: 1px solid var(--borderColor-default);
+      border-radius: 6px;
+      background: var(--bgColor-default);
+      box-shadow: var(--shadow-resting-medium);
+    }
+
+    .settings-nav-item {
+      display: block;
+      width: 100%;
+      min-height: 36px;
+      padding: 8px 12px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--fgColor-default);
+      font-size: 14px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .settings-nav-item:hover {
+      background: var(--bgColor-muted);
+    }
+
+    .settings-nav-item.is-active {
+      border-color: var(--borderColor-default);
+      background: var(--bgColor-muted);
+      font-weight: 600;
+    }
+
+    .settings-panels {
+      min-width: 0;
+    }
+
+    .settings-panel.is-hidden {
+      display: none;
+    }
+
+    .coming-soon-pill {
+      display: inline-flex;
+      align-items: center;
+      margin-top: 6px;
+      padding: 2px 8px;
+      border: 1px solid var(--borderColor-default);
+      border-radius: 999px;
+      background: var(--bgColor-default);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--fgColor-muted);
+    }
+
+    .settings-row.is-disabled {
+      opacity: 0.72;
+    }
+
+    .settings-row.is-disabled .toggle {
+      cursor: not-allowed;
+    }
+
+    .about-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .about-version {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 14px;
+      border: 1px solid var(--borderColor-default);
+      border-radius: 6px;
+      background: var(--bgColor-muted);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--fgColor-default);
     }
 
     .card {
-      padding: 18px;
+      padding: 24px 28px;
       border: 1px solid var(--borderColor-default);
       border-radius: 6px;
       background: var(--bgColor-default);
@@ -329,6 +417,24 @@
         padding: 20px 14px 28px;
       }
 
+      .settings-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .settings-nav {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 6px;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .settings-nav-item {
+        flex: 0 0 auto;
+        width: auto;
+        white-space: nowrap;
+      }
+
       .hero,
       .settings-row,
       .meta-item {
@@ -357,69 +463,113 @@
         <p class="hero-description" data-i18n="settingsDescription">只保留会影响日常使用体验的核心设置。</p>
       </div>
       <div class="hero-meta">
-        <div class="version-pill" id="pluginVersion">Version 1.0.0</div>
         <div class="storage-pill" data-i18n="localOnlyStorage">仅本地存储</div>
       </div>
     </div>
 
-    <div class="layout">
-      <div class="card">
-        <div class="card-title" data-i18n="generalSettings">常规设置</div>
-        <div class="card-description" data-i18n="notificationDescription">在保存、删除备注时显示通知</div>
-        <div class="settings-row">
-          <div class="settings-copy">
-            <div class="settings-name" data-i18n="enableNotifications">启用通知</div>
-            <div class="settings-help" id="settingsStatus">-</div>
-          </div>
-          <input type="checkbox" id="enableNotifications" class="toggle" data-i18n-aria-label="enableNotifications" aria-label="Enable Notifications">
-        </div>
-        <div class="settings-row">
-          <div class="settings-copy">
-            <div class="settings-name" data-i18n="openInSidePanel">默认在侧边栏打开</div>
-            <div class="settings-help" id="openInSidePanelHelp" data-i18n="openInSidePanelHelp">开启并保存后，点击扩展图标将直接打开侧边栏</div>
-          </div>
-          <input type="checkbox" id="openInSidePanel" class="toggle" data-i18n-aria-label="openInSidePanel" aria-label="Open in side panel by default">
-        </div>
-        <div class="btn-row">
-          <button class="btn btn-primary" id="saveSettingsBtn" data-i18n="saveSettings">保存设置</button>
-          <button class="btn" id="resetSettingsBtn" data-i18n="resetSettings">重置设置</button>
-        </div>
-      </div>
+    <div class="settings-shell">
+      <nav class="settings-nav" id="settingsNav" data-i18n-aria-label="settingsNavAriaLabel" aria-label="Settings sections">
+        <button type="button" class="settings-nav-item is-active" data-panel-target="general" data-i18n="settingsNavGeneral">常规</button>
+        <button type="button" class="settings-nav-item" data-panel-target="appearance" data-i18n="settingsNavAppearance">外观</button>
+        <button type="button" class="settings-nav-item" data-panel-target="data" data-i18n="settingsNavData">数据</button>
+        <button type="button" class="settings-nav-item" data-panel-target="about" data-i18n="settingsNavAbout">关于</button>
+      </nav>
 
-      <div class="card">
-        <div class="card-title" data-i18n="dataBackup">数据备份</div>
-        <div class="card-description" data-i18n="backupTipsDescription">建议在重装浏览器或清理本地数据前先导出备份文件。</div>
-        <div class="action-grid">
-          <div class="action-card">
-            <div class="action-title" data-i18n="exportDataTitle">导出数据</div>
-            <div class="action-description" data-i18n="exportDataDescription">将所有备注和设置数据导出为 JSON 文件</div>
-            <button class="btn btn-success" id="exportAllBtn" data-i18n="exportData">导出数据</button>
+      <div class="settings-panels">
+        <section class="settings-panel card" data-panel="general" id="panel-general" aria-labelledby="panelGeneralTitle">
+          <h2 class="card-title" id="panelGeneralTitle" data-i18n="generalSettings">常规设置</h2>
+          <p class="card-description" data-i18n="notificationDescription">在保存、删除备注时显示通知</p>
+          <div class="settings-row">
+            <div class="settings-copy">
+              <div class="settings-name" data-i18n="enableNotifications">启用通知</div>
+              <div class="settings-help" id="settingsStatus">-</div>
+            </div>
+            <input type="checkbox" id="enableNotifications" class="toggle" data-i18n-aria-label="enableNotifications" aria-label="Enable Notifications">
           </div>
-          <div class="action-card">
-            <div class="action-title" data-i18n="importDataTitle">导入数据</div>
-            <div class="action-description" data-i18n="importDataDescription">从 JSON 文件导入备注和设置数据</div>
-            <button class="btn btn-primary" id="importBtn" data-i18n="selectFileImport">选择文件导入</button>
-            <input type="file" id="importFile" class="file-input" accept=".json">
+          <div class="settings-row">
+            <div class="settings-copy">
+              <div class="settings-name" data-i18n="openInSidePanel">默认在侧边栏打开</div>
+              <div class="settings-help" id="openInSidePanelHelp" data-i18n="openInSidePanelHelp">开启并保存后，点击扩展图标将直接打开侧边栏</div>
+            </div>
+            <input type="checkbox" id="openInSidePanel" class="toggle" data-i18n-aria-label="openInSidePanel" aria-label="Open in side panel by default">
           </div>
-        </div>
-        <div class="meta-list">
-          <div class="meta-item">
-            <span class="meta-key" data-i18n="notesCountLabel">备注数量</span>
-            <span class="meta-value" id="overviewNoteCount">0</span>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="saveSettingsBtn" data-i18n="saveSettings">保存设置</button>
+            <button class="btn" id="resetSettingsBtn" data-i18n="resetSettings">重置设置</button>
           </div>
-          <div class="meta-item">
-            <span class="meta-key" data-i18n="latestUpdateLabel">最近更新</span>
-            <span class="meta-value" id="overviewLatestUpdate">-</span>
+        </section>
+
+        <section class="settings-panel card is-hidden" data-panel="appearance" id="panel-appearance" hidden aria-labelledby="panelAppearanceTitle">
+          <h2 class="card-title" id="panelAppearanceTitle" data-i18n="appearanceSettings">外观</h2>
+          <p class="card-description" data-i18n="appearanceSettingsDescription">自定义备注在 GitHub 页面上的展示样式。</p>
+          <div class="settings-row is-disabled">
+            <div class="settings-copy">
+              <div class="settings-name" data-i18n="customCssSettingName">自定义 CSS</div>
+              <div class="settings-help" data-i18n="customCssSettingHelp">为备注区域编写 CSS，选择器请使用 .github-notes- 前缀。</div>
+              <span class="coming-soon-pill" data-i18n="comingSoon">即将推出</span>
+            </div>
+            <input type="checkbox" class="toggle" disabled aria-hidden="true" tabindex="-1">
           </div>
-          <div class="meta-item">
-            <span class="meta-key" data-i18n="lastBackupLabel">最近备份</span>
-            <span class="meta-value" id="backupLastTime">-</span>
+          <div class="settings-row is-disabled">
+            <div class="settings-copy">
+              <div class="settings-name" data-i18n="appearanceDisplaySettingName">备注展示</div>
+              <div class="settings-help" data-i18n="appearanceDisplaySettingHelp">控制备注卡片默认展开、列表密度等显示选项。</div>
+              <span class="coming-soon-pill" data-i18n="comingSoon">即将推出</span>
+            </div>
+            <input type="checkbox" class="toggle" disabled aria-hidden="true" tabindex="-1">
           </div>
-          <div class="meta-item">
-            <span class="meta-key" data-i18n="lastImportLabel">最近导入</span>
-            <span class="meta-value" id="importLastTime">-</span>
+        </section>
+
+        <section class="settings-panel card is-hidden" data-panel="data" id="panel-data" hidden aria-labelledby="panelDataTitle">
+          <h2 class="card-title" id="panelDataTitle" data-i18n="dataBackup">数据备份</h2>
+          <p class="card-description" data-i18n="backupTipsDescription">建议在重装浏览器或清理本地数据前先导出备份文件。</p>
+          <div class="action-grid">
+            <div class="action-card">
+              <div class="action-title" data-i18n="exportDataTitle">导出数据</div>
+              <div class="action-description" data-i18n="exportDataDescription">将所有备注和设置数据导出为 JSON 文件</div>
+              <button class="btn btn-success" id="exportAllBtn" data-i18n="exportData">导出数据</button>
+            </div>
+            <div class="action-card">
+              <div class="action-title" data-i18n="importDataTitle">导入数据</div>
+              <div class="action-description" data-i18n="importDataDescription">从 JSON 文件导入备注和设置数据</div>
+              <button class="btn btn-primary" id="importBtn" data-i18n="selectFileImport">选择文件导入</button>
+              <input type="file" id="importFile" class="file-input" accept=".json">
+            </div>
           </div>
-        </div>
+          <div class="meta-list">
+            <div class="meta-item">
+              <span class="meta-key" data-i18n="notesCountLabel">备注数量</span>
+              <span class="meta-value" id="overviewNoteCount">0</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-key" data-i18n="latestUpdateLabel">最近更新</span>
+              <span class="meta-value" id="overviewLatestUpdate">-</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-key" data-i18n="lastBackupLabel">最近备份</span>
+              <span class="meta-value" id="backupLastTime">-</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-key" data-i18n="lastImportLabel">最近导入</span>
+              <span class="meta-value" id="importLastTime">-</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-panel card is-hidden" data-panel="about" id="panel-about" hidden aria-labelledby="panelAboutTitle">
+          <h2 class="card-title" id="panelAboutTitle" data-i18n="aboutSettings">关于</h2>
+          <p class="card-description" data-i18n="aboutDescription">GitHub Notes 在本地为仓库添加备注，数据不会自动上传到外部服务器。</p>
+          <div class="about-meta-row">
+            <div class="about-version" id="pluginVersion">Version 1.0.0</div>
+            <button type="button" class="btn" id="openSourceRepoBtn" data-i18n="help">开源仓库</button>
+          </div>
+          <div class="meta-list">
+            <div class="meta-item">
+              <span class="meta-key" data-i18n="storageLocationLabel">存储位置</span>
+              <span class="meta-value" data-i18n="localOnlyStorage">仅本地存储</span>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   </div>
