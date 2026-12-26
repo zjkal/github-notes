@@ -380,6 +380,114 @@ class GitHubNotesManager {
     return !!(mountParent && mountParent.querySelector(`:scope > ${badgeSelector}`));
   }
 
+  createPencilOcticon({ size = 16, className = 'octicon octicon-pencil' } = {}) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('height', String(size));
+    svg.setAttribute('width', String(size));
+    svg.setAttribute('viewBox', '0 0 16 16');
+    svg.setAttribute('version', '1.1');
+    svg.setAttribute('data-view-component', 'true');
+    svg.setAttribute('class', className);
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute(
+      'd',
+      'M11.013 1.427a1.75 1.75 0 012.474 0l1.086 1.086a1.75 1.75 0 010 2.474l-8.61 8.61c-.21.21-.47.364-.756.445l-3.251.93a.75.75 0 01-.927-.928l.929-3.25a1.75 1.75 0 01.445-.758l8.61-8.61zm1.414 1.06a.25.25 0 00-.354 0L10.811 3.75l1.439 1.44 1.263-1.263a.25.25 0 000-.354l-1.086-1.086zM11.189 6.25L9.75 4.81l-6.286 6.287a.25.25 0 00-.064.108l-.558 1.953 1.953-.558a.25.25 0 00.108-.064l6.286-6.286z'
+    );
+    svg.appendChild(path);
+    return svg;
+  }
+
+  createStarsNoteHeader() {
+    const header = document.createElement('div');
+    header.className = 'github-notes-header';
+    header.style.marginBottom = '4px';
+    header.style.display = 'flex';
+    header.style.alignItems = 'center';
+    header.style.justifyContent = 'space-between';
+
+    const heading = document.createElement('h4');
+    heading.className = 'mb-0';
+    heading.style.fontSize = '12px';
+    heading.style.color = 'var(--fgColor-muted, #656d76)';
+    heading.style.display = 'flex';
+    heading.style.alignItems = 'center';
+    heading.style.fontWeight = '600';
+    heading.append(
+      this.createPencilOcticon({ size: 14, className: 'octicon octicon-pencil mr-1' }),
+      document.createTextNode(chrome.i18n.getMessage('myNotes') || '我的备注')
+    );
+    header.appendChild(heading);
+    return header;
+  }
+
+  createSidebarNotesShell() {
+    const header = document.createElement('div');
+    header.className = 'github-notes-header';
+
+    const heading = document.createElement('h2');
+    heading.className = 'mb-0 h4';
+    heading.textContent = chrome.i18n.getMessage('myNotes');
+
+    const editBtn = document.createElement('button');
+    editBtn.className = 'github-notes-edit-btn btn-octicon';
+    editBtn.type = 'button';
+    editBtn.title = chrome.i18n.getMessage('editNote');
+    editBtn.appendChild(this.createPencilOcticon());
+
+    header.append(heading, editBtn);
+
+    const content = document.createElement('div');
+    content.className = 'f4 my-3 github-notes-content';
+
+    return { header, content };
+  }
+
+  buildNoteContentNodes(noteData, { emptyFallback, compactPlaceholder = false, metaRequiresUpdatedAt = false } = {}) {
+    const fragment = document.createDocumentFragment();
+    const hasContent = noteData && noteData.content;
+
+    if (hasContent) {
+      const textDiv = document.createElement('div');
+      textDiv.className = 'github-notes-text';
+      textDiv.textContent = noteData.content;
+      fragment.appendChild(textDiv);
+
+      const showMeta = metaRequiresUpdatedAt ? noteData.updatedAt : true;
+      if (showMeta) {
+        const meta = document.createElement('div');
+        meta.className = 'github-notes-meta';
+        const updatedSpan = document.createElement('span');
+        updatedSpan.textContent = chrome.i18n.getMessage(
+          'lastUpdated',
+          this.formatDate(noteData.updatedAt)
+        ) || `最后更新: ${this.formatDate(noteData.updatedAt)}`;
+        const hintSpan = document.createElement('span');
+        hintSpan.className = 'github-notes-edit-hint';
+        hintSpan.textContent = chrome.i18n.getMessage('clickToEditHint') || '点击编辑';
+        meta.append(updatedSpan, hintSpan);
+        fragment.appendChild(meta);
+      }
+    } else {
+      const placeholder = document.createElement('div');
+      placeholder.className = 'github-notes-placeholder';
+      if (compactPlaceholder) {
+        placeholder.style.fontSize = '12px';
+        placeholder.style.padding = '6px 8px';
+      }
+      const defaultEmpty = compactPlaceholder ? '点击添加备注' : '暂无备注';
+      placeholder.textContent = chrome.i18n.getMessage('clickToAddNote') || emptyFallback || defaultEmpty;
+      fragment.appendChild(placeholder);
+    }
+
+    return fragment;
+  }
+
+  fillNoteContentArea(contentEl, noteData, options = {}) {
+    contentEl.replaceChildren();
+    contentEl.appendChild(this.buildNoteContentNodes(noteData, options));
+  }
+
   mountStarsNoteBadge(listItem, link, repo, noteData) {
     const anchor = this.findStarsInsertAnchor(listItem, link);
     const mountParent = anchor.parent;
@@ -394,31 +502,11 @@ class GitHubNotesManager {
     const noteContentDiv = document.createElement('div');
     noteContentDiv.className = 'github-notes-content';
 
-    const myNotesLabel = chrome.i18n.getMessage('myNotes') || '我的备注';
-    const headerHtml = `
-      <div class="github-notes-header" style="margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between;">
-        <h4 class="mb-0" style="font-size: 12px; color: var(--fgColor-muted, #656d76); display: flex; align-items: center; font-weight: 600;">
-          <svg aria-hidden="true" height="14" viewBox="0 0 16 16" version="1.1" width="14" data-view-component="true" class="octicon octicon-pencil mr-1">
-            <path d="M11.013 1.427a1.75 1.75 0 012.474 0l1.086 1.086a1.75 1.75 0 010 2.474l-8.61 8.61c-.21.21-.47.364-.756.445l-3.251.93a.75.75 0 01-.927-.928l.929-3.25a1.75 1.75 0 01.445-.758l8.61-8.61zm1.414 1.06a.25.25 0 00-.354 0L10.811 3.75l1.439 1.44 1.263-1.263a.25.25 0 000-.354l-1.086-1.086zM11.189 6.25L9.75 4.81l-6.286 6.287a.25.25 0 00-.064.108l-.558 1.953 1.953-.558a.25.25 0 00.108-.064l6.286-6.286z"></path>
-          </svg>
-          ${myNotesLabel}
-        </h4>
-      </div>
-    `;
-
-    const hasContent = noteData && noteData.content;
-    if (hasContent) {
-      noteContentDiv.innerHTML = `${headerHtml}
-        <div class="github-notes-text">${this.escapeHtml(noteData.content)}</div>
-        ${noteData.updatedAt ? `
-        <div class="github-notes-meta">
-          <span>${chrome.i18n.getMessage('lastUpdated', this.formatDate(noteData.updatedAt)) || '最后更新: ' + this.formatDate(noteData.updatedAt)}</span>
-          <span class="github-notes-edit-hint">${chrome.i18n.getMessage('clickToEditHint') || '点击编辑'}</span>
-        </div>` : ''}`;
-    } else {
-      noteContentDiv.innerHTML = `${headerHtml}
-        <div class="github-notes-placeholder" style="font-size: 12px; padding: 6px 8px;">${chrome.i18n.getMessage('clickToAddNote') || '点击添加备注'}</div>`;
-    }
+    noteContentDiv.appendChild(this.createStarsNoteHeader());
+    noteContentDiv.appendChild(this.buildNoteContentNodes(noteData, {
+      compactPlaceholder: true,
+      metaRequiresUpdatedAt: true
+    }));
 
     noteContentDiv.addEventListener('click', (e) => {
       e.preventDefault();
@@ -836,19 +924,7 @@ class GitHubNotesManager {
         return;
       }
 
-      const notesTitle = chrome.i18n.getMessage('myNotes');
-      const editTitle = chrome.i18n.getMessage('editNote');
-      const headerHtml = `
-        <div class="github-notes-header">
-          <h2 class="mb-0 h4">${notesTitle}</h2>
-          <button class="github-notes-edit-btn btn-octicon" type="button" title="${editTitle}">
-            <svg aria-hidden="true" height="16" viewBox="0 0 16 16" version="1.1" width="16" data-view-component="true" class="octicon octicon-pencil">
-              <path d="M11.013 1.427a1.75 1.75 0 012.474 0l1.086 1.086a1.75 1.75 0 010 2.474l-8.61 8.61c-.21.21-.47.364-.756.445l-3.251.93a.75.75 0 01-.927-.928l.929-3.25a1.75 1.75 0 01.445-.758l8.61-8.61zm1.414 1.06a.25.25 0 00-.354 0L10.811 3.75l1.439 1.44 1.263-1.263a.25.25 0 000-.354l-1.086-1.086zM11.189 6.25L9.75 4.81l-6.286 6.287a.25.25 0 00-.064.108l-.558 1.953 1.953-.558a.25.25 0 00.108-.064l6.286-6.286z"></path>
-            </svg>
-          </button>
-        </div>
-        <div class="f4 my-3 github-notes-content"></div>
-      `;
+      const { header, content } = this.createSidebarNotesShell();
 
       this.noteContainer = document.createElement('div');
       this.noteContainer.setAttribute('data-github-notes-id', Date.now().toString());
@@ -856,17 +932,17 @@ class GitHubNotesManager {
       if (mount.layout === 'split') {
         // 新版侧边栏：作为独立区块插入到 About 之前
         this.noteContainer.className = 'github-notes-container github-notes-container--split hide-sm hide-md';
-        this.noteContainer.innerHTML = headerHtml;
+        this.noteContainer.append(header, content);
       } else {
         // 旧版 BorderGrid：保持原有行结构
         this.noteContainer.className = 'BorderGrid-row github-notes-container';
-        this.noteContainer.innerHTML = `
-          <div class="BorderGrid-cell">
-            <div class="hide-sm hide-md">
-              ${headerHtml}
-            </div>
-          </div>
-        `;
+        const cell = document.createElement('div');
+        cell.className = 'BorderGrid-cell';
+        const hideWrapper = document.createElement('div');
+        hideWrapper.className = 'hide-sm hide-md';
+        hideWrapper.append(header, content);
+        cell.appendChild(hideWrapper);
+        this.noteContainer.appendChild(cell);
       }
 
       if (mount.insertBefore && mount.insertBefore.parentNode === mount.mountParent) {
@@ -938,19 +1014,7 @@ class GitHubNotesManager {
       contentDiv.setAttribute('role', 'button');
       contentDiv.setAttribute('aria-label', chrome.i18n.getMessage('editNote'));
       
-      if (noteData && noteData.content) {
-        contentDiv.innerHTML = `
-          <div class="github-notes-text">${this.escapeHtml(noteData.content)}</div>
-          <div class="github-notes-meta">
-            <span>${chrome.i18n.getMessage('lastUpdated', this.formatDate(noteData.updatedAt))}</span>
-            <span class="github-notes-edit-hint">${chrome.i18n.getMessage('clickToEditHint')}</span>
-          </div>
-        `;
-      } else {
-        contentDiv.innerHTML = `
-          <div class="github-notes-placeholder">${chrome.i18n.getMessage('clickToAddNote') || '暂无备注'}</div>
-        `;
-      }
+      this.fillNoteContentArea(contentDiv, noteData);
     } catch (error) {
       console.error('GitHub Notes: 加载备注失败', error);
     }
@@ -1001,40 +1065,63 @@ class GitHubNotesManager {
       title = `编辑 ${repoName} 的备注`;
     }
 
-    modal.innerHTML = `
-      <div class="github-notes-modal-content">
-        <div class="github-notes-modal-header">
-          <h3>${title}</h3>
-          <button class="github-notes-close-btn">&times;</button>
-        </div>
-        <div class="github-notes-modal-body">
-          <textarea class="github-notes-textarea" placeholder="${chrome.i18n.getMessage('notePlaceholder') || '请输入备注内容...'}">${this.escapeHtml(currentContent)}</textarea>
-          <div class="github-notes-editor-meta">
-            <span class="github-notes-shortcut-hint">${chrome.i18n.getMessage('editorShortcutHint') || '支持 Markdown 格式 • Ctrl/Cmd + S 或 Ctrl/Cmd + Enter 保存 • Esc 取消'}</span>
-            <span class="github-notes-character-count" id="github-notes-character-count"></span>
-          </div>
-        </div>
-        <div class="github-notes-modal-footer">
-          <div class="github-notes-footer-left">
-            ${currentContent.trim() ? `<button class="github-notes-delete-btn">${chrome.i18n.getMessage('delete') || '删除'}</button>` : ''}
-          </div>
-          <div class="github-notes-footer-right">
-            <button class="github-notes-save-btn">${chrome.i18n.getMessage('save') || '保存'}</button>
-            <button class="github-notes-cancel-btn">${chrome.i18n.getMessage('cancel') || '取消'}</button>
-          </div>
-        </div>
-      </div>
-    `;
+    const modalContent = document.createElement('div');
+    modalContent.className = 'github-notes-modal-content';
 
+    const header = document.createElement('div');
+    header.className = 'github-notes-modal-header';
+    const titleEl = document.createElement('h3');
+    titleEl.textContent = title;
+    const closeBtn = document.createElement('button');
+    closeBtn.className = 'github-notes-close-btn';
+    closeBtn.textContent = '\u00D7';
+    header.append(titleEl, closeBtn);
+
+    const body = document.createElement('div');
+    body.className = 'github-notes-modal-body';
+    const textarea = document.createElement('textarea');
+    textarea.className = 'github-notes-textarea';
+    textarea.placeholder = chrome.i18n.getMessage('notePlaceholder') || '请输入备注内容...';
+    textarea.value = currentContent;
+    const editorMeta = document.createElement('div');
+    editorMeta.className = 'github-notes-editor-meta';
+    const shortcutHint = document.createElement('span');
+    shortcutHint.className = 'github-notes-shortcut-hint';
+    shortcutHint.textContent = chrome.i18n.getMessage('editorShortcutHint')
+      || '支持 Markdown 格式 • Ctrl/Cmd + S 或 Ctrl/Cmd + Enter 保存 • Esc 取消';
+    const characterCount = document.createElement('span');
+    characterCount.className = 'github-notes-character-count';
+    characterCount.id = 'github-notes-character-count';
+    editorMeta.append(shortcutHint, characterCount);
+    body.append(textarea, editorMeta);
+
+    const footer = document.createElement('div');
+    footer.className = 'github-notes-modal-footer';
+    const footerLeft = document.createElement('div');
+    footerLeft.className = 'github-notes-footer-left';
+    let deleteBtn = null;
+    if (currentContent.trim()) {
+      deleteBtn = document.createElement('button');
+      deleteBtn.className = 'github-notes-delete-btn';
+      deleteBtn.textContent = chrome.i18n.getMessage('delete') || '删除';
+      footerLeft.appendChild(deleteBtn);
+    }
+    const footerRight = document.createElement('div');
+    footerRight.className = 'github-notes-footer-right';
+    const saveBtn = document.createElement('button');
+    saveBtn.className = 'github-notes-save-btn';
+    saveBtn.textContent = chrome.i18n.getMessage('save') || '保存';
+    const cancelBtn = document.createElement('button');
+    cancelBtn.className = 'github-notes-cancel-btn';
+    cancelBtn.textContent = chrome.i18n.getMessage('cancel') || '取消';
+    footerRight.append(saveBtn, cancelBtn);
+    footer.append(footerLeft, footerRight);
+
+    modalContent.append(header, body, footer);
+    modal.appendChild(modalContent);
     document.body.appendChild(modal);
 
     // 绑定事件
-    const textarea = modal.querySelector('.github-notes-textarea');
-    const saveBtn = modal.querySelector('.github-notes-save-btn');
-    const cancelBtn = modal.querySelector('.github-notes-cancel-btn');
-    const deleteBtn = modal.querySelector('.github-notes-delete-btn');
-    const closeBtn = modal.querySelector('.github-notes-close-btn');
-    const characterCount = modal.querySelector('#github-notes-character-count');
     const updateCharacterCount = () => {
       if (characterCount) {
         characterCount.textContent = chrome.i18n.getMessage('characterCount', textarea.value.length.toString()) || `共 ${textarea.value.length} 字`;
@@ -1186,13 +1273,6 @@ class GitHubNotesManager {
         }
       }, 300);
     }, 3000);
-  }
-
-  // HTML转义
-  escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
   }
 
   formatDate(dateString) {
