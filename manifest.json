@@ -15,7 +15,20 @@
   "content_scripts": [
     {
       "matches": ["https://github.com/*"],
-      "js": ["src/content.js"],
+      "js": [
+        "src/shared/constants.js",
+        "src/shared/util.js",
+        "src/shared/notes-store.js",
+        "src/shared/settings-store.js",
+        "src/shared/export-import.js",
+        "src/shared/messaging.js",
+        "src/content/github-dom.js",
+        "src/content/note-editor.js",
+        "src/content/repo-notes.js",
+        "src/content/stars-notes.js",
+        "src/content/page-router.js",
+        "src/content/content-entry.js"
+      ],
       "css": ["styles/content.css"]
     }
   ],

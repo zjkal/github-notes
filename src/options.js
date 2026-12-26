@@ -1,12 +1,10 @@
 // GitHub Repository Notes - Options Script
 // 选项页面的交互逻辑和设置管理功能
 
-// 生产环境禁用调试信息输出
-if ('update_url' in chrome.runtime.getManifest()) {
-  console.log = () => {};
-  console.info = () => {};
-  console.debug = () => {};
-}
+const { util, notesStore, settingsStore, messaging } = GitHubNotesShared;
+const { ACTIONS } = messaging;
+
+util.silenceConsoleInProduction();
 
 class GitHubNotesOptions {
   constructor() {
@@ -64,9 +62,7 @@ class GitHubNotesOptions {
   // 加载设置
   async loadSettings() {
     try {
-      const response = await chrome.runtime.sendMessage({
-        action: 'getSettings'
-      });
+      const response = await messaging.sendToBackground(ACTIONS.GET_SETTINGS);
 
       if (response.success) {
         this.settings = response.settings;
@@ -81,10 +77,7 @@ class GitHubNotesOptions {
 
   // 获取默认设置
   getDefaultSettings() {
-    return {
-      enableNotifications: true,
-      openInSidePanel: false
-    };
+    return { ...settingsStore.DEFAULT_SETTINGS };
   }
 
   supportsSidePanel() {
@@ -126,8 +119,7 @@ class GitHubNotesOptions {
           : false
       };
 
-      const response = await chrome.runtime.sendMessage({
-        action: 'updateSettings',
+      const response = await messaging.sendToBackground(ACTIONS.UPDATE_SETTINGS, {
         settings: newSettings
       });
 
@@ -156,9 +148,10 @@ class GitHubNotesOptions {
 
   async loadOverview() {
     try {
-      const result = await chrome.storage.local.get(null);
-      const notesEntries = Object.entries(result).filter(([key, value]) => !key.startsWith('plugin_') && value && value.content !== undefined);
-      const metadata = result.plugin_metadata || {};
+      const allNotes = await notesStore.listAllNotes();
+      const notesEntries = Object.entries(allNotes);
+      const metadataResult = await chrome.storage.local.get(['plugin_metadata']);
+      const metadata = metadataResult.plugin_metadata || {};
       let latestUpdate = null;
 
       notesEntries.forEach(([, note]) => {
@@ -183,15 +176,15 @@ class GitHubNotesOptions {
     this.setText('overviewNoteCount', this.overview.totalNotes.toString());
 
     const latestUpdateText = this.overview.latestUpdate
-      ? this.formatDate(this.overview.latestUpdate)
+      ? util.formatDate(this.overview.latestUpdate, '-')
       : t('neverUpdated');
 
     const lastBackupText = this.overview.metadata.lastBackup
-      ? this.formatDate(this.overview.metadata.lastBackup)
+      ? util.formatDate(this.overview.metadata.lastBackup, '-')
       : t('notBackedUpYet');
 
     const lastImportText = this.overview.metadata.lastImport
-      ? this.formatDate(this.overview.metadata.lastImport)
+      ? util.formatDate(this.overview.metadata.lastImport, '-')
       : t('neverImported');
     this.setText('overviewLatestUpdate', latestUpdateText);
     this.setText('backupLastTime', lastBackupText);
@@ -210,9 +203,7 @@ class GitHubNotesOptions {
 
   async exportAllNotes() {
     try {
-      const response = await chrome.runtime.sendMessage({
-        action: 'exportAllNotes'
-      });
+      const response = await messaging.sendToBackground(ACTIONS.EXPORT_ALL_NOTES);
 
       if (response.success) {
         const dataStr = JSON.stringify(response.data, null, 2);
@@ -254,8 +245,7 @@ class GitHubNotesOptions {
       const text = await file.text();
       const importData = JSON.parse(text);
 
-      const response = await chrome.runtime.sendMessage({
-        action: 'importNotes',
+      const response = await messaging.sendToBackground(ACTIONS.IMPORT_NOTES, {
         data: importData
       });
 
@@ -314,17 +304,6 @@ class GitHubNotesOptions {
     }
   }
 
-  formatDate(dateString) {
-    if (!dateString) {
-      return '-';
-    }
-
-    try {
-      return new Date(dateString).toLocaleString();
-    } catch (error) {
-      return dateString;
-    }
-  }
 }
 
 // 初始化选项页面

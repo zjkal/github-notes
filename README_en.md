@@ -143,7 +143,9 @@ github-notes/
 ├── manifest.json
 ├── src/
 │   ├── background.js
-│   ├── content.js
+│   ├── background/
+│   ├── shared/
+│   ├── content/
 │   ├── i18n.js
 │   ├── options.js
 │   └── popup.js

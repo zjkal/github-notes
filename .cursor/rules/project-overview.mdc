@@ -18,8 +18,9 @@ GitHub Notes 是一个 Manifest V3 Chromium 扩展(Chrome/Edge),为 GitHub 仓�
 
 | 路径 | 职责 |
 |---|---|
-| `src/content.js` | 注入 GitHub 页面:仓库备注 + Stars 列表备注 |
-| `src/background.js` | Service Worker:设置、导入导出、消息路由 |
+| `src/content/` | 注入 GitHub 页面:仓库备注 + Stars 列表备注(`content-entry.js` 入口) |
+| `src/shared/` | 备注/设置存储、导入导出、消息封装(`GitHubNotesShared`) |
+| `src/background.js` | Service Worker 入口;逻辑在 `src/background/` |
 | `src/popup.js` | 弹窗/侧边栏 UI(共用 `pages/popup.html`) |
 | `src/options.js` | 选项页逻辑 |
 | `src/i18n.js` | 页面 i18n 工具(`data-i18n`、全局 `t()`) |

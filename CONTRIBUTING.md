@@ -53,8 +53,10 @@ Pull requests are the best way to propose changes to the codebase. We actively w
 github-notes/
 ├── manifest.json          # Extension configuration
 ├── src/                   # Source code directory
-│   ├── background.js      # Service worker
-│   ├── content.js         # Content script for GitHub pages
+│   ├── background.js      # Service worker entry (importScripts)
+│   ├── background/        # Service worker logic & message handlers
+│   ├── shared/            # Storage, messaging, import/export (GitHubNotesShared)
+│   ├── content/           # Content script modules (entry: content-entry.js)
 │   ├── i18n.js            # Internationalization utilities
 │   ├── options.js         # Settings functionality
 │   └── popup.js           # Popup functionality

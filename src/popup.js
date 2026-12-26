@@ -1,12 +1,10 @@
 // GitHub Repository Notes - Popup Script
 // 弹窗页面的交互逻辑和数据管理功能
 
-// 生产环境禁用调试信息输出
-if ('update_url' in chrome.runtime.getManifest()) {
-  console.log = () => {};
-  console.info = () => {};
-  console.debug = () => {};
-}
+const { util, notesStore, messaging } = GitHubNotesShared;
+const { ACTIONS } = messaging;
+
+util.silenceConsoleInProduction();
 
 class GitHubNotesPopup {
   constructor() {
@@ -132,15 +130,7 @@ class GitHubNotesPopup {
   // 加载数据
   async loadData() {
     try {
-      const result = await chrome.storage.local.get(null);
-      this.allNotes = {};
-
-      for (const key in result) {
-        if (!key.startsWith('plugin_') && result[key].content !== undefined) {
-          this.allNotes[key] = result[key];
-        }
-      }
-
+      this.allNotes = await notesStore.listAllNotes();
       this.filteredNotes = { ...this.allNotes };
     } catch (error) {
       console.error('GitHub Notes Popup: 加载数据失败', error);
@@ -197,14 +187,14 @@ class GitHubNotesPopup {
         <button class="note-item" type="button" data-repo="${repoKey}" title="${t('openRepository')}">
           <div class="note-topline">
             <div class="note-repo-block">
-              <div class="note-repo-name">${this.escapeHtml(repoName)}</div>
-              <div class="note-owner">${this.escapeHtml(owner)}</div>
+              <div class="note-repo-name">${util.escapeHtml(repoName)}</div>
+              <div class="note-owner">${util.escapeHtml(owner)}</div>
             </div>
             <div class="note-open-hint">GitHub</div>
           </div>
-          <div class="note-content">${this.escapeHtml(note.content)}</div>
+          <div class="note-content">${util.escapeHtml(note.content)}</div>
           <div class="note-meta">
-            <span>${t('lastUpdated', this.formatDate(note.updatedAt))}</span>
+            <span>${t('lastUpdated', util.formatDate(note.updatedAt))}</span>
             <span>${t('clickToOpen')}</span>
           </div>
         </button>
@@ -223,9 +213,8 @@ class GitHubNotesPopup {
       this.filteredNotes = { ...this.allNotes };
     } else {
       try {
-        const response = await chrome.runtime.sendMessage({
-          action: 'searchNotes',
-          query: query
+        const response = await messaging.sendToBackground(ACTIONS.SEARCH_NOTES, {
+          query
         });
         
         if (response.success) {
@@ -287,9 +276,7 @@ class GitHubNotesPopup {
 
   async exportNotes() {
     try {
-      const response = await chrome.runtime.sendMessage({
-        action: 'exportAllNotes'
-      });
+      const response = await messaging.sendToBackground(ACTIONS.EXPORT_ALL_NOTES);
       
       if (response.success) {
         const dataStr = JSON.stringify(response.data, null, 2);
@@ -328,8 +315,7 @@ class GitHubNotesPopup {
       const text = await file.text();
       const importData = JSON.parse(text);
 
-      const response = await chrome.runtime.sendMessage({
-        action: 'importNotes',
+      const response = await messaging.sendToBackground(ACTIONS.IMPORT_NOTES, {
         data: importData
       });
 
@@ -397,13 +383,6 @@ class GitHubNotesPopup {
     }, 3000);
   }
 
-  // HTML转义
-  escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
-  }
-
   parseRepoKey(repoKey) {
     const [owner, ...rest] = String(repoKey).split('/');
     const repoName = rest.join('/') || owner || repoKey;
@@ -414,17 +393,6 @@ class GitHubNotesPopup {
     };
   }
 
-  formatDate(dateString) {
-    if (!dateString) {
-      return '';
-    }
-
-    try {
-      return new Date(dateString).toLocaleString();
-    } catch (error) {
-      return dateString;
-    }
-  }
 }
 
 // 初始化弹窗
