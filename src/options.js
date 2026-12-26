@@ -1,8 +1,8 @@
 // GitHub Repository Notes - Options Script
 // 选项页面的交互逻辑和设置管理功能
 
-const { util, notesStore, settingsStore, messaging } = GitHubNotesShared;
-const { ACTIONS } = messaging;
+const { util, notesStore, settingsStore, messaging, constants } = GitHubNotesShared;
+const { ACTIONS, CUSTOM_CSS_MAX_LENGTH } = constants;
 
 const PANEL_IDS = ['general', 'appearance', 'data', 'about'];
 const DEFAULT_PANEL_ID = 'general';
@@ -62,6 +62,21 @@ class GitHubNotesOptions {
     const resetSettingsBtn = document.getElementById('resetSettingsBtn');
     if (resetSettingsBtn) {
       resetSettingsBtn.addEventListener('click', () => this.resetSettings());
+    }
+
+    const saveAppearanceBtn = document.getElementById('saveAppearanceBtn');
+    if (saveAppearanceBtn) {
+      saveAppearanceBtn.addEventListener('click', () => this.saveAllSettings());
+    }
+
+    const resetCustomCssBtn = document.getElementById('resetCustomCssBtn');
+    if (resetCustomCssBtn) {
+      resetCustomCssBtn.addEventListener('click', () => this.resetCustomCss());
+    }
+
+    const customCssField = document.getElementById('customCss');
+    if (customCssField) {
+      customCssField.addEventListener('input', () => this.updateCustomCssCharCount());
     }
 
     const openSourceRepoBtn = document.getElementById('openSourceRepoBtn');
@@ -177,18 +192,59 @@ class GitHubNotesOptions {
         ? t('openInSidePanelHelp')
         : t('openInSidePanelUnsupported');
     }
+
+    const customCssField = document.getElementById('customCss');
+    if (customCssField) {
+      customCssField.value = typeof this.settings.customCss === 'string' ? this.settings.customCss : '';
+    }
+    this.updateCustomCssCharCount();
+  }
+
+  updateCustomCssCharCount() {
+    const customCssField = document.getElementById('customCss');
+    const counter = document.getElementById('customCssCharCount');
+    if (!customCssField || !counter) {
+      return;
+    }
+    const length = customCssField.value.length;
+    counter.textContent = t('customCssCharCount', [
+      String(length),
+      String(CUSTOM_CSS_MAX_LENGTH)
+    ]);
+  }
+
+  collectSettingsFromUI() {
+    const enableNotifications = document.getElementById('enableNotifications');
+    const openInSidePanel = document.getElementById('openInSidePanel');
+    const customCssField = document.getElementById('customCss');
+    const customCssRaw = customCssField ? customCssField.value : '';
+    return {
+      enableNotifications: enableNotifications ? enableNotifications.checked : true,
+      openInSidePanel: this.supportsSidePanel() && openInSidePanel
+        ? openInSidePanel.checked
+        : false,
+      customCss: customCssRaw.trim()
+    };
+  }
+
+  validateSettingsBeforeSave(newSettings) {
+    const cssLength = newSettings.customCss ? newSettings.customCss.length : 0;
+    if (cssLength > CUSTOM_CSS_MAX_LENGTH) {
+      this.showNotification(
+        t('customCssTooLong', [String(CUSTOM_CSS_MAX_LENGTH)]),
+        'error'
+      );
+      return false;
+    }
+    return true;
   }
 
   async saveAllSettings() {
     try {
-      const enableNotifications = document.getElementById('enableNotifications');
-      const openInSidePanel = document.getElementById('openInSidePanel');
-      const newSettings = {
-        enableNotifications: enableNotifications ? enableNotifications.checked : true,
-        openInSidePanel: this.supportsSidePanel() && openInSidePanel
-          ? openInSidePanel.checked
-          : false
-      };
+      const newSettings = this.collectSettingsFromUI();
+      if (!this.validateSettingsBeforeSave(newSettings)) {
+        return;
+      }
 
       const response = await messaging.sendToBackground(ACTIONS.UPDATE_SETTINGS, {
         settings: newSettings
@@ -214,6 +270,19 @@ class GitHubNotesOptions {
 
     this.settings = this.getDefaultSettings();
     this.updateSettingsUI();
+    await this.saveAllSettings();
+  }
+
+  async resetCustomCss() {
+    if (!confirm(t('confirmResetCustomCss'))) {
+      return;
+    }
+
+    const customCssField = document.getElementById('customCss');
+    if (customCssField) {
+      customCssField.value = '';
+    }
+    this.updateCustomCssCharCount();
     await this.saveAllSettings();
   }
 

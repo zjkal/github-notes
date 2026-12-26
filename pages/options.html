@@ -296,6 +296,63 @@
       color: var(--fgColor-default);
     }
 
+    .appearance-css-block {
+      margin-top: 8px;
+      margin-bottom: 28px;
+      padding: 18px 20px;
+      border: 1px solid var(--borderColor-default);
+      border-radius: 6px;
+      background: var(--bgColor-muted);
+    }
+
+    .appearance-css-block .settings-help,
+    .appearance-upcoming-block .settings-help {
+      margin-top: 8px;
+      line-height: 1.55;
+      max-width: 72ch;
+    }
+
+    .appearance-upcoming-block {
+      padding: 18px 20px;
+      border: 1px solid var(--borderColor-default);
+      border-radius: 6px;
+      background: var(--bgColor-muted);
+      opacity: 0.85;
+    }
+
+    .appearance-upcoming-block .coming-soon-pill {
+      margin-top: 14px;
+    }
+
+    .custom-css-editor {
+      display: block;
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px;
+      border: 1px solid var(--borderColor-default);
+      border-radius: 6px;
+      background: var(--bgColor-default);
+      color: var(--fgColor-default);
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.45;
+      resize: vertical;
+      min-height: 200px;
+    }
+
+    .custom-css-editor:focus {
+      outline: 2px solid var(--fgColor-accent);
+      outline-offset: -1px;
+    }
+
+    .custom-css-meta {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--fgColor-muted);
+    }
+
     .btn-row {
       display: flex;
       gap: 10px;
@@ -502,21 +559,20 @@
         <section class="settings-panel card is-hidden" data-panel="appearance" id="panel-appearance" hidden aria-labelledby="panelAppearanceTitle">
           <h2 class="card-title" id="panelAppearanceTitle" data-i18n="appearanceSettings">外观</h2>
           <p class="card-description" data-i18n="appearanceSettingsDescription">自定义备注在 GitHub 页面上的展示样式。</p>
-          <div class="settings-row is-disabled">
-            <div class="settings-copy">
-              <div class="settings-name" data-i18n="customCssSettingName">自定义 CSS</div>
-              <div class="settings-help" data-i18n="customCssSettingHelp">为备注区域编写 CSS，选择器请使用 .github-notes- 前缀。</div>
-              <span class="coming-soon-pill" data-i18n="comingSoon">即将推出</span>
+          <div class="appearance-css-block">
+            <div class="settings-name" data-i18n="customCssSettingName">自定义 CSS</div>
+            <div class="settings-help" data-i18n="customCssSettingHelp">为备注区域编写 CSS，选择器请使用 .github-notes- 前缀。</div>
+            <textarea id="customCss" class="custom-css-editor" rows="12" spellcheck="false" data-i18n="customCssPlaceholder" data-i18n-aria-label="customCssSettingName" aria-label="Custom CSS"></textarea>
+            <div class="custom-css-meta" id="customCssCharCount" aria-live="polite">0 / 32768</div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="saveAppearanceBtn" data-i18n="saveSettings">保存设置</button>
+              <button type="button" class="btn" id="resetCustomCssBtn" data-i18n="resetCustomCss">清空 CSS</button>
             </div>
-            <input type="checkbox" class="toggle" disabled aria-hidden="true" tabindex="-1">
           </div>
-          <div class="settings-row is-disabled">
-            <div class="settings-copy">
-              <div class="settings-name" data-i18n="appearanceDisplaySettingName">备注展示</div>
-              <div class="settings-help" data-i18n="appearanceDisplaySettingHelp">控制备注卡片默认展开、列表密度等显示选项。</div>
-              <span class="coming-soon-pill" data-i18n="comingSoon">即将推出</span>
-            </div>
-            <input type="checkbox" class="toggle" disabled aria-hidden="true" tabindex="-1">
+          <div class="appearance-upcoming-block">
+            <div class="settings-name" data-i18n="appearanceDisplaySettingName">备注展示</div>
+            <div class="settings-help" data-i18n="appearanceDisplaySettingHelp">控制备注卡片默认展开、列表密度等显示选项。</div>
+            <span class="coming-soon-pill" data-i18n="comingSoon">即将推出</span>
           </div>
         </section>
 

@@ -208,8 +208,28 @@
     "description": "Custom CSS setting name (placeholder)"
   },
   "customCssSettingHelp": {
-    "message": "Write CSS for note areas. Use the .github-notes- prefix in selectors.",
-    "description": "Custom CSS setting help (placeholder)"
+    "message": "Styles apply on github.com only. Use .github-notes- selectors or [data-github-notes-surface] (repo-sidebar, stars-list, editor-modal, notification).",
+    "description": "Custom CSS setting help"
+  },
+  "customCssPlaceholder": {
+    "message": "/* Example */\n.github-notes-container--has-note .github-notes-text {\n  font-weight: 600;\n}\n[data-github-notes-surface=\"stars-list\"] {\n  opacity: 0.95;\n}",
+    "description": "Custom CSS textarea placeholder"
+  },
+  "customCssTooLong": {
+    "message": "Custom CSS exceeds the maximum length ($1 characters).",
+    "description": "Custom CSS length validation error"
+  },
+  "resetCustomCss": {
+    "message": "Clear CSS",
+    "description": "Button to clear custom CSS only"
+  },
+  "confirmResetCustomCss": {
+    "message": "Clear all custom CSS and save?",
+    "description": "Confirm clearing custom CSS"
+  },
+  "customCssCharCount": {
+    "message": "$1 / $2",
+    "description": "Custom CSS character count label"
   },
   "appearanceDisplaySettingName": {
     "message": "Note display",

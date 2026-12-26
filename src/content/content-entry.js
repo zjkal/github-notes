@@ -11,11 +11,13 @@ class GitHubNotesManager {
     this.starsNotes = new StarsNotesFeature(this);
     this.repoNotes = new RepoNotesFeature(this);
     this.pageRouter = new GitHubNotesPageRouter(this);
+    this.customCssInjector = new CustomCssInjector();
 
     this.init();
   }
 
   init() {
+    this.customCssInjector.init();
     this.waitForPageStable().then(() => {
       this.pageRouter.setupNotes();
       this.startUrlMonitoring();
@@ -94,6 +96,7 @@ class GitHubNotesManager {
   showNotification(message, type = 'info') {
     const notification = document.createElement('div');
     notification.className = `github-notes-notification github-notes-notification-${type}`;
+    notification.setAttribute('data-github-notes-surface', 'notification');
     notification.textContent = message;
 
     document.body.appendChild(notification);

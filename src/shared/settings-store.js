@@ -5,10 +5,11 @@
 
   const DEFAULT_SETTINGS = {
     enableNotifications: true,
-    openInSidePanel: false
+    openInSidePanel: false,
+    customCss: ''
   };
 
-  const VALID_SETTING_KEYS = ['enableNotifications', 'openInSidePanel'];
+  const VALID_SETTING_KEYS = ['enableNotifications', 'openInSidePanel', 'customCss'];
 
   shared.settingsStore = {
     DEFAULT_SETTINGS,

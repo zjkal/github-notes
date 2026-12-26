@@ -75,6 +75,7 @@ Three main workflows:
 
 - Export notes and settings as JSON; import from backup files
 - Options page: note count, latest update, last backup, last import
+- **Appearance → Custom CSS**: override note UI on GitHub (sidebar, Stars list, editor modal, in-page notifications); use `.github-notes-` selectors or `[data-github-notes-surface]` (`repo-sidebar`, `stars-list`, `editor-modal`, `notification`). Custom CSS is included in exports
 - English and Chinese UI; light and dark themes
 - Default local settings on first install
 
@@ -106,6 +107,14 @@ Three main workflows:
 2. Browse and search all notes in the list tab
 3. Export or import JSON from the backup tab
 4. Adjust preferences and view overview data in Settings or the options page
+
+### Customize note appearance
+
+1. Open extension options and go to **Appearance**
+2. Edit **Custom CSS** and save
+3. Open GitHub tabs pick up changes without a full reload
+
+Example: `.github-notes-container--has-note .github-notes-text { font-weight: 600; }`
 
 ---
 

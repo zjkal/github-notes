@@ -38,6 +38,7 @@ class NoteEditorFeature {
 
     const modal = document.createElement('div');
     modal.className = 'github-notes-modal';
+    modal.setAttribute('data-github-notes-surface', 'editor-modal');
 
     let title = chrome.i18n.getMessage('editNoteTitle', repoName);
     if (!title) {

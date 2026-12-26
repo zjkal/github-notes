@@ -27,6 +27,7 @@
         "src/content/repo-notes.js",
         "src/content/stars-notes.js",
         "src/content/page-router.js",
+        "src/content/custom-css.js",
         "src/content/content-entry.js"
       ],
       "css": ["styles/content.css"]

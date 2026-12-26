@@ -208,8 +208,28 @@
     "description": "Custom CSS setting name (placeholder)"
   },
   "customCssSettingHelp": {
-    "message": "为备注区域编写 CSS，选择器请使用 .github-notes- 前缀。",
-    "description": "Custom CSS setting help (placeholder)"
+    "message": "样式仅在 github.com 生效。请使用 .github-notes- 选择器或 [data-github-notes-surface]（repo-sidebar、stars-list、editor-modal、notification）。",
+    "description": "Custom CSS setting help"
+  },
+  "customCssPlaceholder": {
+    "message": "/* 示例 */\n.github-notes-container--has-note .github-notes-text {\n  font-weight: 600;\n}\n[data-github-notes-surface=\"stars-list\"] {\n  opacity: 0.95;\n}",
+    "description": "Custom CSS textarea placeholder"
+  },
+  "customCssTooLong": {
+    "message": "自定义 CSS 超过最大长度（$1 个字符）。",
+    "description": "Custom CSS length validation error"
+  },
+  "resetCustomCss": {
+    "message": "清空 CSS",
+    "description": "Button to clear custom CSS only"
+  },
+  "confirmResetCustomCss": {
+    "message": "确定清空全部自定义 CSS 并保存？",
+    "description": "Confirm clearing custom CSS"
+  },
+  "customCssCharCount": {
+    "message": "$1 / $2",
+    "description": "Custom CSS character count label"
   },
   "appearanceDisplaySettingName": {
     "message": "备注展示",

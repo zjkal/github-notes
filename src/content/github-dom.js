@@ -181,7 +181,7 @@
     header.style.justifyContent = 'space-between';
 
     const heading = document.createElement('h4');
-    heading.className = 'mb-0';
+    heading.className = 'mb-0 github-notes-header-title github-notes-stars-header-title';
     heading.style.fontSize = '12px';
     heading.style.color = 'var(--fgColor-muted, #656d76)';
     heading.style.display = 'flex';
@@ -200,7 +200,7 @@
     header.className = 'github-notes-header';
 
     const heading = document.createElement('h2');
-    heading.className = 'mb-0 h4';
+    heading.className = 'mb-0 h4 github-notes-header-title';
     heading.textContent = chrome.i18n.getMessage('myNotes');
 
     const editBtn = document.createElement('button');
@@ -258,6 +258,9 @@
   },
 
   fillNoteContentArea(contentEl, noteData, options = {}) {
+    const hasContent = Boolean(noteData && noteData.content && String(noteData.content).trim());
+    contentEl.classList.toggle('github-notes-content--has-note', hasContent);
+    contentEl.classList.toggle('github-notes-content--empty', !hasContent);
     contentEl.replaceChildren();
     contentEl.appendChild(this.buildNoteContentNodes(noteData, options));
   }

@@ -75,6 +75,7 @@
 
 - 导出全部备注和插件设置为 JSON；从 JSON 文件导入
 - 选项页查看备注数量、最近更新、最近备份、最近导入等概览
+- **外观 → 自定义 CSS**：在 GitHub 页面上覆盖备注样式（侧栏、Stars 列表、编辑弹窗、页面内通知）；选择器请使用 `.github-notes-` 前缀或 `[data-github-notes-surface]`（`repo-sidebar`、`stars-list`、`editor-modal`、`notification`），自定义 CSS 会随设置一并导出
 - 中英文界面本地化，适配浅色 / 深色主题
 - 首次安装时自动初始化本地设置
 
@@ -106,6 +107,14 @@
 2. 在「备注列表」中浏览、搜索全部记录
 3. 在「数据备份」中导入或导出 JSON
 4. 在「设置」或选项页中查看配置与概览信息
+
+### 自定义备注样式
+
+1. 打开扩展选项页，进入「外观」
+2. 在「自定义 CSS」文本框中编写样式并保存
+3. 已打开的 GitHub 标签会立即应用更改（无需刷新）
+
+示例：`.github-notes-container--has-note .github-notes-text { font-weight: 600; }`
 
 ---
 

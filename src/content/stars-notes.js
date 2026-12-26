@@ -146,9 +146,13 @@ class StarsNotesFeature {
       return;
     }
 
+    const hasContent = Boolean(noteData && noteData.content && String(noteData.content).trim());
     const noteDiv = document.createElement('div');
     noteDiv.className = 'github-notes-star-badge mt-2';
+    noteDiv.classList.toggle('github-notes-star-badge--has-note', hasContent);
+    noteDiv.classList.toggle('github-notes-star-badge--empty', !hasContent);
     noteDiv.setAttribute('data-repo', repo);
+    noteDiv.setAttribute('data-github-notes-surface', 'stars-list');
 
     const noteContentDiv = document.createElement('div');
     noteContentDiv.className = 'github-notes-content';

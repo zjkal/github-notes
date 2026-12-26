@@ -180,6 +180,7 @@ class RepoNotesFeature {
 
       this.noteContainer = document.createElement('div');
       this.noteContainer.setAttribute('data-github-notes-id', Date.now().toString());
+      this.noteContainer.setAttribute('data-github-notes-surface', 'repo-sidebar');
 
       if (mount.layout === 'split') {
         this.noteContainer.className = 'github-notes-container github-notes-container--split hide-sm hide-md';
@@ -263,8 +264,18 @@ class RepoNotesFeature {
       contentDiv.setAttribute('aria-label', chrome.i18n.getMessage('editNote'));
 
       globalThis.GitHubNotesDom.fillNoteContentArea(contentDiv, noteData);
+      this.syncRepoContainerNoteState(noteData);
     } catch (error) {
       console.error('GitHub Notes: 加载备注失败', error);
     }
+  }
+
+  syncRepoContainerNoteState(noteData) {
+    if (!this.noteContainer) {
+      return;
+    }
+    const hasContent = Boolean(noteData && noteData.content && String(noteData.content).trim());
+    this.noteContainer.classList.toggle('github-notes-container--has-note', hasContent);
+    this.noteContainer.classList.toggle('github-notes-container--empty', !hasContent);
   }
 }

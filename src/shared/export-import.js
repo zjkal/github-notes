@@ -12,13 +12,10 @@
       const settings = result[constants.SETTINGS_KEY] || {};
       const metadata = result[METADATA_KEY] || {};
 
-      const validSettings = {
-        enableNotifications: settings.enableNotifications
-      };
-
-      Object.keys(validSettings).forEach((key) => {
-        if (validSettings[key] === undefined) {
-          delete validSettings[key];
+      const validSettings = {};
+      settingsStore.VALID_SETTING_KEYS.forEach((key) => {
+        if (settings[key] !== undefined) {
+          validSettings[key] = settings[key];
         }
       });
 
